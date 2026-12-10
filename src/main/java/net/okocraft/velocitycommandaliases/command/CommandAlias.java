@@ -5,13 +5,13 @@ import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.command.SimpleCommand;
-import java.util.concurrent.ExecutionException;
 import net.kyori.adventure.text.Component;
 import net.okocraft.velocitycommandaliases.Main;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 public class CommandAlias implements SimpleCommand {
 
@@ -28,7 +28,7 @@ public class CommandAlias implements SimpleCommand {
         if (children.isEmpty()) {
             return new ArrayList<>();
         }
-        
+
         for (int childIndex = 0; childIndex < children.size(); childIndex++) {
             String child = children.get(childIndex);
             for (int argIndex = 0; argIndex < args.length; argIndex++) {
@@ -39,7 +39,7 @@ public class CommandAlias implements SimpleCommand {
                 } else {
                     child = child.replaceAll("(((?<!\\\\)\\$\\$?)" + (argIndex + 1) + ")-", "$1");
                 }
-                
+
                 // finally `$x`s are replaced with input args, but `$x-` are not.
                 child = child.replaceAll("(?<!\\\\)\\$\\$?" + (argIndex + 1) + "(?!-)", args[argIndex]);
             }

@@ -13,19 +13,18 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
-import java.lang.reflect.Field;
-import java.nio.file.Path;
 import net.okocraft.velocitycommandaliases.command.CommandAlias;
 import net.okocraft.velocitycommandaliases.command.ReloadAliases;
 import net.okocraft.velocitycommandaliases.config.CommandConfig;
+import org.slf4j.Logger;
 
+import java.lang.reflect.Field;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-
-import org.slf4j.Logger;
 
 public class Main {
 
@@ -37,7 +36,7 @@ public class Main {
 
     private final Map<String, CommandAlias> commandAliases = new HashMap<>();
     private final Map<CommandMeta, LiteralCommandNode<CommandSource>> conflictingCommands = new HashMap<>();
-    
+
     private final ProxyServer proxy;
     private final Path dataDirectory;
     private final Logger logger;
@@ -107,7 +106,7 @@ public class Main {
         Map<String, List<String>> invalidAliasesAndChildren = new HashMap<>();
         for (String aliasName : commandAliases.keySet()) {
             List<String> invalidChildren = new ArrayList<>(getLoopingRecursiveAlias(aliasName, aliasesMap));
-            
+
             List<String> childNames = new ArrayList<>(aliasesMap.get(aliasName));
             childNames.replaceAll(child -> child.split(" ", -1)[0]);
             invalidChildren.retainAll(childNames);
@@ -201,7 +200,7 @@ public class Main {
         commandAliases.keySet().forEach(this::disableAlias);
         commandAliases.clear();
         conflictingCommands.clear();
-        
+
     }
 
     public CommandConfig getCommandConfig() {

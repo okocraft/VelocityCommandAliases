@@ -2,11 +2,11 @@ package net.okocraft.velocitycommandaliases.command;
 
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.command.SimpleCommand;
-import java.util.Objects;
-
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.okocraft.velocitycommandaliases.Main;
+
+import java.util.Objects;
 
 public class ReloadAliases implements SimpleCommand {
 
@@ -60,5 +60,5 @@ public class ReloadAliases implements SimpleCommand {
         return Objects.hashCode(plugin);
     }
 
-    
+
 }

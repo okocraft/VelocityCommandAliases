@@ -33,3 +33,9 @@ target
 
 # Intellij IDEA
 .idea/
+### Gradle ###
+.gradle
+**/build/
+!src/**/build/
+!gradle-wrapper.jar
+/run

@@ -1,14 +1,14 @@
 package net.okocraft.velocitycommandaliases.config;
 
+import net.okocraft.velocitycommandaliases.Main;
+import org.spongepowered.configurate.ConfigurationNode;
+import org.spongepowered.configurate.serialize.SerializationException;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-
-import net.okocraft.velocitycommandaliases.Main;
-import org.spongepowered.configurate.ConfigurationNode;
-import org.spongepowered.configurate.serialize.SerializationException;
 
 public class CommandConfig extends CustomConfig {
 

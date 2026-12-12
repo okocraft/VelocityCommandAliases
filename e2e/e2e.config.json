@@ -1,5 +1,5 @@
 {
-  "paperE2e": "0.2.0",
+  "paperE2e": "0.3.0",
   "platform": "velocity",
   "velocity": {
     "fromCatalog": "../gradle/libs.versions.toml#velocity"

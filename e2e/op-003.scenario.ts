@@ -7,7 +7,7 @@ import {
   WOULD_HAVE_MOVED_MS,
 } from "./support.ts";
 
-/** `both` has two children; the first needs no argument, so it would run (and move Alice) if the second one's missing argument did not stop everything. */
+/** `both` runs `send Alice game` first; the missing argument of the second child must stop it before it moves Alice. */
 const WITH_BOTH_ALIAS = `${GO_ALIAS}  both:
   - send Alice game
   - send $$1 game
@@ -60,7 +60,7 @@ export default proxyScenario({
       const moved = await env.waitForServer("Alice", "game");
       t.check({
         key: "both-works",
-        title: "With the argument, `both Alice` runs its children and Alice moves to game",
+        title: "`both Alice` runs its children and moves Alice to game",
         observed: { aliceOnGame: moved },
         expect: { "Alice moved to game": moved },
       });
@@ -89,8 +89,7 @@ export default proxyScenario({
       const moved = await env.waitForServer("Alice", "lobby");
       t.check({
         key: "reload",
-        title:
-          "After editing commands.yml, reloadaliases registers the new alias, keeps the old ones, and it works",
+        title: "reloadaliases registers the new alias, keeps the old ones, and the new one works",
         observed: { reload, registered, keptGo, keptBoth, before, aliceOnLobby: moved },
         expect: {
           "the reload was reported": reload.some((line) => line.includes("successfully reloaded")),

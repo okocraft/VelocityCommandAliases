@@ -8,7 +8,6 @@ export default proxyScenario({
   bots: ["Alice"],
   files: { [ALIASES_FILE]: GO_ALIAS },
   async run(env, t) {
-    // The plugin registers its aliases 10 seconds after the proxy starts.
     const registered = await env.waitForCommand("go");
     const before = await env.serverOf("Alice");
 

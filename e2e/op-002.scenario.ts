@@ -41,7 +41,7 @@ export default proxyScenario({
     });
 
     await t.step("`send` is granted to everyone and Alice types the same alias", async () => {
-      env.grant("velocity.command.send");
+      await env.grant("velocity.command.send");
       // The grant takes a moment to reach the proxy: type until she moves.
       const moved = await env.waitUntil(
         async () => {

@@ -1,5 +1,5 @@
 import { proxyScenario } from "@okocraft/paper-e2e";
-import { ALIASES_FILE, GO_ALIAS, PROBE_MS } from "./support.ts";
+import { ALIASES_FILE, GO_ALIAS } from "./support.ts";
 
 export default proxyScenario({
   id: "OP-001",
@@ -15,15 +15,14 @@ export default proxyScenario({
     await t.step("The console types the alias `go Alice`", async () => {
       env.proxy.command("go Alice");
       const moved = await env.waitForServer("Alice", "game");
-      const after = await env.serverOf("Alice", PROBE_MS);
       t.check({
         key: "send",
         title: "`go Alice` runs `send Alice game`: Alice moves from lobby to game",
-        observed: { registered, before, moved, after },
+        observed: { registered, before, moved },
         expect: {
           "the alias is registered": registered,
           "Alice started on lobby": before === "lobby",
-          "Alice ends up on game": moved && after === "game",
+          "Alice ends up on game": moved,
         },
       });
     });

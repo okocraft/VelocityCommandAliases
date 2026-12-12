@@ -1,5 +1,11 @@
 import { proxyScenario } from "@okocraft/paper-e2e";
-import { ALIASES_FILE, GO_ALIAS, PROBE_MS, WOULD_HAVE_MOVED_MS } from "./support.ts";
+import {
+  ALIASES_FILE,
+  GO_ALIAS,
+  PROBE_MS,
+  RELOAD_REGISTRATION_MS,
+  WOULD_HAVE_MOVED_MS,
+} from "./support.ts";
 
 /** `both` has two children; the first needs no argument, so it would run (and move Alice) if the second one's missing argument did not stop everything. */
 const WITH_BOTH_ALIAS = `${GO_ALIAS}  both:
@@ -14,9 +20,6 @@ const WITH_THERE_ALIAS = `${WITH_BOTH_ALIAS}  there:
 /** The proxy answers a console command within this time. */
 const REPLY_MS = 3_000;
 const RELOAD_REPLY_MS = 5_000;
-
-/** The plugin registers the aliases of a reload within this time. */
-const REGISTRATION_MS = 10_000;
 
 export default proxyScenario({
   id: "OP-003",
@@ -78,19 +81,22 @@ export default proxyScenario({
         /reloaded|not loaded/,
         RELOAD_REPLY_MS,
       );
-      const registered = await env.waitForCommand("there", REGISTRATION_MS);
+      const registered = await env.waitForCommand("there", RELOAD_REGISTRATION_MS);
       const keptGo = await env.waitForCommand("go", PROBE_MS);
+      const keptBoth = await env.waitForCommand("both", PROBE_MS);
+      const before = await env.serverOf("Alice");
       env.proxy.command("there Alice");
       const moved = await env.waitForServer("Alice", "lobby");
       t.check({
         key: "reload",
         title:
           "After editing commands.yml, reloadaliases registers the new alias, keeps the old ones, and it works",
-        observed: { reload, registered, keptGo, aliceOnLobby: moved },
+        observed: { reload, registered, keptGo, keptBoth, before, aliceOnLobby: moved },
         expect: {
           "the reload was reported": reload.some((line) => line.includes("successfully reloaded")),
           "the new alias is registered": registered,
-          "the old alias is still registered": keptGo,
+          "the old aliases are still registered": keptGo && keptBoth,
+          "Alice was on game before": before === "game",
           "the new alias moves Alice back to lobby": moved,
         },
       });

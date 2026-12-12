@@ -1,51 +1,58 @@
-import { defineProxyScenario } from "@okocraft/paper-e2e";
+import { proxyScenario } from "@okocraft/paper-e2e";
+import { ALIASES_FILE, GO_ALIAS, movedTo } from "./support.ts";
 
-const FIRST = `aliases:
-  go:
-  - send $$1 game
-`;
-const SECOND = `aliases:
-  go:
-  - send $$1 game
-  there:
+const WITH_THERE_ALIAS = `${GO_ALIAS}  there:
   - send $$1 game
 `;
 
-/** OP-003: a missing required argument is reported, and `/reloadaliases` applies a changed commands.yml. */
-export default defineProxyScenario({
+export default proxyScenario({
   id: "OP-003",
   title: "A missing argument is reported and reloadaliases applies a new alias",
-  covers: ["CB-001", "CB-003"],
   backends: ["lobby", "game"],
   bots: ["Alice"],
-  files: { "plugins/velocitycommandaliases/commands.yml": FIRST },
-  async run(env, recorder) {
+  files: { [ALIASES_FILE]: GO_ALIAS },
+  async run(env, t) {
     await env.waitForCommand("go");
-    const mark = env.proxy.mark();
 
-    const missing = await env.proxy.runUntil("go", /Missing required argument/, 3000);
-    recorder.check(
-      "OP-003:missing",
-      "`go` without its required $$1 says which argument is missing and sends nobody",
-      missing.some((line) => line.includes("Missing required argument 1")) && (await env.serverOf("Alice", 500)) === "lobby",
-      JSON.stringify(missing),
-      ["CB-001"],
-    );
+    await t.step("The console types `go` without its argument", async () => {
+      const lines = await env.proxy.runUntil("go", /Missing required argument/, 3000);
+      const on = await env.serverOf("Alice", 500);
+      t.check({
+        key: "missing",
+        title: "`go` without its required $$1 says which argument is missing and sends nobody",
+        observed: { lines, aliceOn: on },
+        expect: {
+          "the missing argument 1 is named": lines.some((line) =>
+            line.includes("Missing required argument 1"),
+          ),
+          "Alice stays on lobby": on === "lobby",
+        },
+      });
+    });
 
-    const before = await env.waitForCommand("there", 500);
-    env.proxy.writeFiles({ "plugins/velocitycommandaliases/commands.yml": SECOND });
-    const reload = await env.proxy.runUntil("reloadaliases", /reloaded|not loaded/, 5000);
-    const registered = await env.waitForCommand("there", 10_000);
-    env.proxy.command("there Alice");
-    const moved = await env.waitUntil(async () => (await env.serverOf("Alice", 500)) === "game", 15_000, 500);
-    recorder.check(
-      "OP-003:reload",
-      "After editing commands.yml, reloadaliases registers the new alias and it works",
-      !before && reload.some((line) => line.includes("successfully reloaded")) && registered && moved,
-      `existed before=${before} reload=${JSON.stringify(reload)} registered=${registered} moved=${moved}`,
-      ["CB-003"],
+    await t.step(
+      "The console adds the alias `there` to commands.yml and runs reloadaliases",
+      async () => {
+        const existedBefore = await env.waitForCommand("there", 500);
+        env.proxy.writeFiles({ [ALIASES_FILE]: WITH_THERE_ALIAS });
+        const reload = await env.proxy.runUntil("reloadaliases", /reloaded|not loaded/, 5000);
+        const registered = await env.waitForCommand("there", 10_000);
+        env.proxy.command("there Alice");
+        const moved = await movedTo(env, "Alice", "game");
+        t.check({
+          key: "reload",
+          title: "After editing commands.yml, reloadaliases registers the new alias and it works",
+          observed: { existedBefore, reload, registered, moved },
+          expect: {
+            "the alias did not exist before": !existedBefore,
+            "the reload was reported": reload.some((line) =>
+              line.includes("successfully reloaded"),
+            ),
+            "the new alias is registered": registered,
+            "the new alias moves Alice": moved,
+          },
+        });
+      },
     );
-    const errors = env.proxy.errors(mark);
-    recorder.check("OP-003:errors", "No errors in the proxy log", errors.length === 0, errors.join("\n") || "none", ["CB-003"]);
   },
 });

@@ -74,7 +74,7 @@ Not covered: tab completion of alias arguments (the bots' completion requests ge
 
 ## Viewpoints and Operations
 
-### OP-000: The plugin loads (`e2e/op-000-smoke.scenario.ts`)
+### OP-000: The plugin loads
 
 **Purpose:** DP-002 and the basic start-up: the plugin is loaded without errors and a player can join through the proxy.
 
@@ -82,7 +82,7 @@ Not covered: tab completion of alias arguments (the bots' completion requests ge
 
 **Covers:** DP-002, DP-001
 
-### OP-001: An alias moves a player (`e2e/op-001.scenario.ts`)
+### OP-001: An alias moves a player
 
 **Purpose:** CB-001. **Setup:** two backends (`lobby`, `game`), `go: ["send $$1 game"]`, one bot on `lobby`.
 
@@ -92,7 +92,7 @@ Not covered: tab completion of alias arguments (the bots' completion requests ge
 
 **Covers:** CB-001, DP-001, CB-004
 
-### OP-002: An alias does not elevate permissions (`e2e/op-002.scenario.ts`)
+### OP-002: An alias does not elevate permissions
 
 **Purpose:** CB-002. **Operation:** Alice (no permission for `send`) runs `go Alice`; then the console runs `go Alice`.
 
@@ -100,7 +100,7 @@ Not covered: tab completion of alias arguments (the bots' completion requests ge
 
 **Covers:** CB-002
 
-### OP-003: A missing argument and a reload (`e2e/op-003.scenario.ts`)
+### OP-003: A missing argument and a reload
 
 **Purpose:** CB-001 (the message) and CB-003. **Operation:** run `go` without an argument; add the alias `there` to `commands.yml` and run `reloadaliases`; run `there Alice`.
 

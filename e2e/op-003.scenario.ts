@@ -1,5 +1,5 @@
 import { proxyScenario } from "@okocraft/paper-e2e";
-import { ALIASES_FILE, GO_ALIAS, movedTo } from "./support.ts";
+import { ALIASES_FILE, GO_ALIAS } from "./support.ts";
 
 const WITH_THERE_ALIAS = `${GO_ALIAS}  there:
   - send $$1 game
@@ -38,7 +38,7 @@ export default proxyScenario({
         const reload = await env.proxy.runUntil("reloadaliases", /reloaded|not loaded/, 5000);
         const registered = await env.waitForCommand("there", 10_000);
         env.proxy.command("there Alice");
-        const moved = await movedTo(env, "Alice", "game");
+        const moved = await env.waitForServer("Alice", "game");
         t.check({
           key: "reload",
           title: "After editing commands.yml, reloadaliases registers the new alias and it works",

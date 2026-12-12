@@ -1,5 +1,5 @@
 import { proxyScenario } from "@okocraft/paper-e2e";
-import { ALIASES_FILE, GO_ALIAS, movedTo } from "./support.ts";
+import { ALIASES_FILE, GO_ALIAS } from "./support.ts";
 
 export default proxyScenario({
   id: "OP-001",
@@ -14,7 +14,7 @@ export default proxyScenario({
 
     await t.step("The console types the alias `go Alice`", async () => {
       env.proxy.command("go Alice");
-      const moved = await movedTo(env, "Alice", "game");
+      const moved = await env.waitForServer("Alice", "game");
       const after = await env.serverOf("Alice", 500);
       t.check({
         key: "send",

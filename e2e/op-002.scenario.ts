@@ -1,8 +1,11 @@
 import { proxyScenario } from "@okocraft/paper-e2e";
-import { ALIASES_FILE, GO_ALIAS } from "./support.ts";
-
-/** How long a `send` that did work would take to move a player; the no-elevation check waits this long. */
-const WOULD_HAVE_MOVED_MS = 3_000;
+import {
+  ALIASES_FILE,
+  GO_ALIAS,
+  GRANT_PROPAGATION_MS,
+  PROBE_MS,
+  WOULD_HAVE_MOVED_MS,
+} from "./support.ts";
 
 export default proxyScenario({
   id: "OP-002",
@@ -19,7 +22,7 @@ export default proxyScenario({
       await t.checkAbsent({
         key: "no-elevation",
         title: "`go Alice` typed by Alice (who may not use `send`) does not move her",
-        control: "control",
+        control: "permitted",
         window: {
           ms: WOULD_HAVE_MOVED_MS,
           reason: "the child command would have moved her by now",
@@ -27,7 +30,7 @@ export default proxyScenario({
         observe: async () => ({
           before,
           aliasHandled: handled,
-          after: await env.serverOf("Alice", 500),
+          after: await env.serverOf("Alice", PROBE_MS),
         }),
         expect: (o) => ({
           "Alice started on lobby": o.before === "lobby",
@@ -37,12 +40,20 @@ export default proxyScenario({
       });
     });
 
-    await t.step("The console types the same alias", async () => {
-      env.proxy.command("go Alice");
-      const moved = await env.waitForServer("Alice", "game");
+    await t.step("`send` is granted to everyone and Alice types the same alias", async () => {
+      env.grant("velocity.command.send");
+      // The grant takes a moment to reach the proxy: type until she moves.
+      const moved = await env.waitUntil(
+        async () => {
+          await env.execute("Alice", "go Alice");
+          return (await env.serverOf("Alice", PROBE_MS)) === "game";
+        },
+        GRANT_PROPAGATION_MS,
+        500,
+      );
       t.check({
-        key: "control",
-        title: "The same alias typed by the console moves her (the observation works)",
+        key: "permitted",
+        title: "With the permission, the same alias typed by Alice moves her (the control)",
         observed: { aliceOnGame: moved },
         expect: { "Alice moved to game": moved },
       });

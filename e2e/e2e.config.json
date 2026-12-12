@@ -6,5 +6,8 @@
   },
   "backend": {
     "minecraft": "26.3"
-  }
+  },
+  "dependencies": [
+    "luckperms"
+  ]
 }

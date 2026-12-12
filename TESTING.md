@@ -6,7 +6,7 @@ These tests cover what VelocityCommandAliases promises to the people on a Veloci
 
 The operations are automated in [`e2e/`](e2e) (one scenario file per `OP`), on a real Velocity proxy with plain Paper backends and bot players, using [`paper-e2e`](https://github.com/okocraft/public-ops/tree/main/paper-e2e). Run them with `./gradlew build` and then `paper-e2e run` (the [README of `paper-e2e`](https://github.com/okocraft/public-ops/tree/main/paper-e2e) shows how to start it), or start the `E2E` workflow before a release.
 
-Not covered: tab completion of alias arguments (the bots' completion requests get no answer from the proxy, so it stays a manual check), and a Velocity plugin together with a Paper plugin.
+Not covered, so a manual check: tab completion of alias arguments (the bots' completion requests get no answer from the proxy); the optional `$1` and `$1-` arguments; the 10-second registration delay and that aliases are registered once; skipping an alias whose child command does not exist (with a warning); and the "not loaded yet" answer of `reloadaliases` before the aliases are registered.
 
 ## Core Behaviors
 
@@ -78,7 +78,7 @@ Not covered: tab completion of alias arguments (the bots' completion requests ge
 
 **Purpose:** DP-002 and the basic start-up: the plugin is loaded without errors and a player can join through the proxy.
 
-**Verify:** The log has `Loaded plugin velocitycommandaliases`, no error lines, and a bot that joins is on the first backend server.
+**Verify:** The log has `Loaded plugin velocitycommandaliases` once, none of its lines is an error, and a bot that joins is on the first backend server.
 
 **Covers:** DP-002, DP-001
 
@@ -90,21 +90,21 @@ Not covered: tab completion of alias arguments (the bots' completion requests ge
 
 **Verify:** The proxy reports Alice on `game`. **Control:** the run without the plugin does not have the command.
 
-**Covers:** CB-001, DP-001, CB-004
+**Covers:** CB-001, DP-001
 
 ### OP-002: An alias does not elevate permissions
 
-**Purpose:** CB-002. **Operation:** Alice (no permission for `send`) runs `go Alice`; then the console runs `go Alice`.
+**Purpose:** CB-002. **Setup:** LuckPerms on the proxy. **Operation:** Alice (no permission for `send`) runs `go Alice`; then `velocity.command.send` is granted to everyone and Alice runs `go Alice` again.
 
-**Verify:** Alice stays on `lobby` after her own alias; the console's alias moves her to `game` (the control: the observation works).
+**Verify:** Alice stays on `lobby` after her first try; after the grant the same alias moves her to `game` (the control: with the permission it works for a player, so the first result is the missing permission).
 
 **Covers:** CB-002
 
 ### OP-003: A missing argument and a reload
 
-**Purpose:** CB-001 (the message) and CB-003. **Operation:** run `go` without an argument; add the alias `there` to `commands.yml` and run `reloadaliases`; run `there Alice`.
+**Purpose:** CB-001 (the message, and that nothing runs) and CB-003. **Setup:** `both` has two children, `send Alice game` and `send $$1 game`. **Operation:** run `both` without an argument; run `both Alice`; add the alias `there` (`send $$1 lobby`) to `commands.yml` and run `reloadaliases`; run `there Alice`.
 
-**Verify:** `Missing required argument 1` and nobody moved; the reload reply says it succeeded and `there Alice` moves Alice.
+**Verify:** `Missing required argument 1` and Alice is not moved by the child that needs no argument; `both Alice` moves her to `game` (the control); `there` does not exist before the reload; the reload reply says it succeeded, `go` is still registered and `there Alice` moves Alice to `lobby`.
 
 **Covers:** CB-001, CB-003, DP-003
 

@@ -4,7 +4,7 @@
 
 These tests cover what VelocityCommandAliases promises to the people on a Velocity proxy: aliases defined in `commands.yml` run their child commands with the typed arguments, and the plugin can be reloaded. Pure parsing of `commands.yml` is not repeated here.
 
-The operations are automated in [`e2e/`](e2e) (one scenario file per `OP`), on a real Velocity proxy with plain Paper backends and bot players, using [`paper-e2e`](https://github.com/okocraft/public-ops/tree/main/paper-e2e). Run them with `./gradlew build` and then `pnpm run e2e` in `e2e/`, or start the `E2E` workflow before a release.
+The operations are automated in [`e2e/`](e2e) (one scenario file per `OP`), on a real Velocity proxy with plain Paper backends and bot players, using [`paper-e2e`](https://github.com/okocraft/public-ops/tree/main/paper-e2e). Run them with `./gradlew build` and then `pnpm exec paper-e2e run` in `e2e/`, or start the `E2E` workflow before a release.
 
 Not covered: tab completion of alias arguments (the bots' completion requests get no answer from the proxy, so it stays a manual check), and a Velocity plugin together with a Paper plugin.
 

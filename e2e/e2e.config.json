@@ -5,12 +5,5 @@
   },
   "backend": {
     "minecraft": "26.3"
-  },
-  "plugins": [
-    "../build/libs/VelocityCommandAliases-*.jar"
-  ],
-  "dependencies": [],
-  "reset": [
-    "plugins/velocitycommandaliases"
-  ]
+  }
 }

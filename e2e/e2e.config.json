@@ -1,0 +1,13 @@
+{
+  "paperE2e": "0.3.0",
+  "platform": "velocity",
+  "velocity": {
+    "fromCatalog": "../gradle/libs.versions.toml#velocity"
+  },
+  "backend": {
+    "minecraft": "26.3"
+  },
+  "dependencies": [
+    "luckperms"
+  ]
+}
